@@ -44,3 +44,17 @@ GameStateStore quản lý dữ liệu phiên dạng JSON, tách khỏi vòng l�
 Phase 0.4 đã bổ sung IndexedDB và autosave. Xem [Save System](./SAVE_SYSTEM.md) trong docs để biết lifecycle, recovery và giới hạn hiện tại.
 
 Phase 0.5 tách Express app khỏi lifecycle server. Repository MySQL quản lý transaction, service kiểm tra dữ liệu và chủ sở hữu do lớp gọi cung cấp. Snapshot schema/validator thuần TypeScript chuyển sang shared và frontend re-export để giữ entry point cũ. Backend build nằm ở backend/dist/backend/src, shared build nằm ở backend/dist/shared. Xem DATABASE.md và API_CONTRACT.md.
+
+## Asset Pipeline & Map Renderer · Phase 0.6
+
+- **AssetRegistry** (`game/assets/AssetRegistry.ts`) quản lý tập trung toàn bộ asset theo loại (`image`, `spritesheet`, `atlas`, `tilemapTiledJSON`, `json`, `audio`) và nhóm (`shared`, `map`, `optional`, `test`), kiểm tra trùng key/metadata và phân giải URL theo `import.meta.env.BASE_URL`.
+- **AnimationRegistry** (`game/assets/AnimationRegistry.ts`) chuẩn hóa animation 4 hướng (`down`, `left`, `right`, `up`) cho các hành động `idle`, `walk`, `run`, `interact`, `sit`, `fishing` và chống đăng ký trùng key qua scene restart.
+- **AssetManager** (`game/assets/AssetManager.ts`) nạp shared assets một lần trong `PreloadScene`, nạp lười tài nguyên theo từng map khi chuyển cảnh, tự tạo fallback texture an toàn khi thiếu file và giải phóng tài nguyên map cũ không còn dùng mà vẫn giữ nguyên texture dùng chung (`grass`, `player`, shared).
+- **Map Renderers** (`game/renderers/`): tách trách nhiệm render khỏi `MapManager` với 4 renderer dùng chung `WorldScene`, `Player`, `CameraController`, `InputManager`, `GameStateStore` và `AutoSaveManager`:
+  - `PlaceholderMapRenderer`: giữ nguyên `yard` và `canal` (tương thích save cũ) và làm fallback.
+  - `BackgroundMapRenderer`: ảnh nền PNG 1:1 tại `(0,0)`, hỗ trợ ảnh foreground và chia mảnh (`tiles`), collision độc lập với ảnh.
+  - `TiledMapRenderer`: hỗ trợ Tiled JSON orthogonal, finite, tile `16 × 16`, layer `ground`, `ground_details`, `objects`, `foreground`, `collision`, `spawns`, `portals`, `interactions`. Cảnh báo/chặn external tileset, infinite map và tile flipping.
+  - `HybridMapRenderer` (ưu tiên cho bản đồ chính thức): kết hợp ảnh nền PNG, Tiled layer tùy chọn, `map.objects` đặt theo tọa độ pixel tự do với `depthAnchor`, collision/interaction tương đối và ảnh foreground.
+- **MapValidator** (`game/managers/MapValidator.ts`) kiểm tra ID, kích thước, asset key, spawn trong biên/ngoài vật cản, portal đích, object ID duy nhất và kích thước texture sau khi tải.
+- **WorldScene transition**: khóa input → fade out → kiểm tra & nạp tài nguyên map đích → dựng map → chỉ commit state vào `GameStateStore` sau khi map đích khởi tạo thành công → giải phóng asset map cũ → fade in và mở khóa input. Nếu map đích lỗi hoặc thiếu tài nguyên cốt lõi, giữ nguyên map ổn định trước đó.
+- **F2 DebugOverlay**: vẽ thêm collision bounds, spawn crosshairs, portal zones, interaction zones, depth anchors và hiển thị loại renderer, số texture, số entity cùng cảnh báo asset. Xem thêm `docs/MAP_CREATION_GUIDE.md` và `docs/ASSET_MANIFEST.md`.

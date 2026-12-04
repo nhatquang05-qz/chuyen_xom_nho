@@ -1,8 +1,13 @@
 import Phaser from 'phaser'
 import { maps } from '../data/maps'
-import type { Area, EntityKind, Point, WorldMap } from '../types/world'
+import type { Area, EntityKind, InteractionZone, Point, Portal, Surface, WorldMap } from '../types/world'
 import type { Player } from '../entities/Player'
 import { playerConfig } from '../config/engine'
+import type { DepthAnchorPoint, MapRenderer } from '../renderers/MapRenderer'
+import { PlaceholderMapRenderer } from '../renderers/PlaceholderMapRenderer'
+import { BackgroundMapRenderer } from '../renderers/BackgroundMapRenderer'
+import { TiledMapRenderer } from '../renderers/TiledMapRenderer'
+import { HybridMapRenderer } from '../renderers/HybridMapRenderer'
 
 export function resolveArrival(mapId?: string, spawnId?: string) {
   const map = mapId && Object.hasOwn(maps, mapId) ? maps[mapId] : maps.yard
@@ -10,50 +15,75 @@ export function resolveArrival(mapId?: string, spawnId?: string) {
   return { map, spawn }
 }
 
+export function createMapRenderer(surface: Surface): MapRenderer {
+  switch (surface.kind) {
+    case 'placeholder':
+      return new PlaceholderMapRenderer()
+    case 'background':
+      return new BackgroundMapRenderer()
+    case 'tiled':
+      return new TiledMapRenderer()
+    case 'hybrid':
+      return new HybridMapRenderer()
+    default: {
+      const exhaustive: never = surface
+      throw new Error(`Unsupported map surface: ${String(exhaustive)}`)
+    }
+  }
+}
+
 export class MapManager {
   readonly entities = new Map<Phaser.GameObjects.GameObject, EntityKind>()
+  readonly rendererKind: Surface['kind']
+  readonly collisions: Area[] = []
+  readonly interactions: InteractionZone[] = []
+  readonly portals: Portal[] = []
+  readonly spawns: Record<string, Point>
+  readonly depthAnchors: DepthAnchorPoint[] = []
+  readonly warnings: string[] = []
+
   private solids: Phaser.Physics.Arcade.StaticGroup
+  private displayObjects: Phaser.GameObjects.GameObject[] = []
+
   constructor(private scene: Phaser.Scene, readonly map: WorldMap) {
     scene.physics.world.setBounds(0, 0, map.width, map.height)
     this.solids = scene.physics.add.staticGroup()
-    if (map.surface.kind !== 'placeholder') throw new Error(`Unsupported map surface: ${map.surface.kind}`)
-    scene.add.tileSprite(0, 0, map.width, map.height, 'grass').setOrigin(0).setDepth(-2).setAlpha(0.55)
-    scene.cameras.main.setBackgroundColor(map.surface.grass)
-    for (const area of map.surface.paths) this.rect(area, 0xdfc18d).setDepth(-1)
-    for (const area of map.collisions) {
-      const fence = this.rect(area, 0x926b46).setDepth(area.y + area.height)
-      this.solids.add(fence)
+
+    const renderer = createMapRenderer(map.surface)
+    const rendered = renderer.render(scene, map)
+    this.rendererKind = rendered.rendererKind
+    this.displayObjects = rendered.displayObjects
+    this.depthAnchors.push(...rendered.depthAnchors)
+    this.warnings.push(...rendered.warnings)
+
+    for (const [obj, kind] of rendered.entities.entries()) {
+      this.entities.set(obj, kind)
     }
-    for (const item of map.decorations) {
-      const g = scene.add.graphics().setPosition(item.x, item.y)
-      if (item.kind === 'tree') {
-        g.fillStyle(0x886747).fillRect(-5, -24, 10, 24)
-        g.fillStyle(0x547f52).fillRect(-20, -48, 40, 26).fillRect(-15, -53, 30, 35)
-        g.fillStyle(0x779950).fillRect(-17, -47, 22, 15).fillRect(-12, -52, 18, 10)
-        this.solids.add(scene.add.zone(item.x, item.y - 3, 10, 6))
-      } else {
-        g.fillStyle(0x66894c).fillRect(-3, -12, 3, 12).fillRect(2, -18, 3, 18)
-      }
-      g.setDepth(item.foreground ? map.height + 1 : item.y)
-      this.entities.set(g, 'decorative')
-    }
-    for (const zone of map.interactions) {
-      const sign = scene.add.text(zone.x, zone.y, ' E ', { fontSize: '12px', backgroundColor: '#745737' })
-      sign.setDepth(zone.y)
-      this.entities.set(sign, 'interactive')
-    }
-    for (const gate of map.portals) {
-      this.rect(gate, 0x739d91).setDepth(-0.5).setStrokeStyle(2, 0x52776c)
-      scene.add.text(gate.x + gate.width / 2, gate.y + 10, 'LỐI', { fontSize: '12px', color: '#173d34' }).setOrigin(0.5)
+
+    this.spawns = { ...map.spawns, ...rendered.extraSpawns }
+    this.collisions.push(...map.collisions, ...rendered.extraCollisions)
+    this.interactions.push(...map.interactions, ...rendered.extraInteractions)
+    this.portals.push(...map.portals, ...rendered.extraPortals)
+
+    for (const area of this.collisions) {
+      const zone = scene.add.zone(area.x + area.width / 2, area.y + area.height / 2, area.width, area.height)
+      this.solids.add(zone)
+      this.displayObjects.push(zone)
     }
   }
-  private rect(area: Area, color: number) {
-    return this.scene.add.rectangle(area.x, area.y, area.width, area.height, color).setOrigin(0)
+
+  getSpawn(spawnId?: string): Point {
+    if (spawnId && Object.hasOwn(this.spawns, spawnId)) {
+      return this.spawns[spawnId]
+    }
+    return this.spawns.entry ?? this.map.spawns.entry
   }
+
   attach(player: Player) {
     this.entities.set(player, 'player')
     this.scene.physics.add.collider(player, this.solids)
   }
+
   safeRestore(position: Point, fallback: Point) {
     const { x, y } = position
     const { width, height, footWidth, footHeight } = playerConfig
@@ -66,7 +96,13 @@ export class MapManager {
     })
     return blocked ? fallback : position
   }
+
   contains(area: Area, foot: Point) {
     return foot.x >= area.x && foot.x < area.x + area.width && foot.y >= area.y && foot.y < area.y + area.height
+  }
+
+  destroy() {
+    this.entities.clear()
+    this.displayObjects.length = 0
   }
 }

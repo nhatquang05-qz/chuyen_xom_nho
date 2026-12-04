@@ -10,4 +10,4 @@
 Phase 0.4 đã bổ sung IndexedDB và autosave. Xem [Save System](./SAVE_SYSTEM.md) trong docs để biết lifecycle, recovery và giới hạn hiện tại.
 
 | 0.5 | Backend/save API foundation, shared validator, migration và service | Đã build/test fixture, chờ integration MySQL thật |
-| 0.6 | Asset Pipeline & Map Renderer | Đề xuất manifest asset, renderer cho Tiled và quản lý tài nguyên theo map |
+| 0.6 | Asset Pipeline & Map Renderer (AssetRegistry, AssetManager, AnimationRegistry, MapValidator, 4 Map Renderers ưu tiên Hybrid, F2 debug & demo fixtures) | Đã build, typecheck, 13 unit tests và kiểm thử trình duyệt cả 4 renderer |

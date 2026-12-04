@@ -21,7 +21,22 @@ function WorldCaption({ store }: { store: GameStateStore }) {
       <div><dt>Tiền</dt><dd>{currency.format(hud.money)}</dd></div>
     </dl>
     <p>WASD / phím mũi tên để đi · Giữ Shift để chạy · Bước vào ô LỐI để chuyển bản đồ.</p>
-    {engine.debug && <small>F2 · Bật/tắt thông tin kỹ thuật</small>}
+    {engine.debug && <>
+      <small>F2 · Bật/tắt thông tin kỹ thuật &amp; khung va chạm</small>
+      <div className="debug-maps" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '6px' }}>
+        {Object.values(maps).map(m => (
+          <button
+            key={m.id}
+            type="button"
+            className={m.id === hud.mapId ? '' : 'secondary'}
+            style={{ fontSize: '11px', padding: '2px 6px' }}
+            onClick={() => signal('DEBUG_SWITCH_MAP', { mapId: m.id, spawn: 'entry' })}
+          >
+            {m.name}
+          </button>
+        ))}
+      </div>
+    </>}
   </>
 }
 
@@ -49,7 +64,7 @@ export function GameContainer() {
   }
   const world = scene === 'World'
   return <main>
-    <header><span className="brand"><i aria-hidden="true">✿</i> Chuyện Xóm Nhỏ</span><span>Phiên bản 0.5</span></header>
+    <header><span className="brand"><i aria-hidden="true">✿</i> Chuyện Xóm Nhỏ</span><span>Phiên bản 0.6</span></header>
     <p role="status">{save.loading ? "Đang kiểm tra bản lưu..." : save.message}</p>
     {scene === "MainMenu" && save.record && <p>{save.record.snapshot.player.name} · Ngày {save.record.snapshot.time.day} · {maps[save.record.snapshot.player.mapId]?.name} · {new Date(save.record.savedAt).toLocaleString("vi-VN")}</p>}
     <section className="postcard">

@@ -12,6 +12,7 @@ type GameEvents = {
   OPEN_MENU: void
   SESSION_CHANGED: void
   SYNC_PLAYER: void
+  DEBUG_SWITCH_MAP: { mapId: string; spawn?: string }
 }
 const bus = new EventTarget()
 
