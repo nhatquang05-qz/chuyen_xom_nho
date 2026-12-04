@@ -2,6 +2,7 @@ import Phaser from 'phaser'
 import { maps } from '../data/maps'
 import type { Area, EntityKind, Point, WorldMap } from '../types/world'
 import type { Player } from '../entities/Player'
+import { playerConfig } from '../config/engine'
 
 export function resolveArrival(mapId?: string, spawnId?: string) {
   const map = mapId && Object.hasOwn(maps, mapId) ? maps[mapId] : maps.yard
@@ -52,6 +53,18 @@ export class MapManager {
   attach(player: Player) {
     this.entities.set(player, 'player')
     this.scene.physics.add.collider(player, this.solids)
+  }
+  safeRestore(position: Point, fallback: Point) {
+    const { x, y } = position
+    const { width, height, footWidth, footHeight } = playerConfig
+    if (!Number.isFinite(x) || !Number.isFinite(y) || x < width / 2 || x > this.map.width - width / 2 ||
+        y < height || y > this.map.height) return fallback
+    const blocked = this.solids.getChildren().some(solid => {
+      const body = solid.body as Phaser.Physics.Arcade.StaticBody
+      return x + footWidth / 2 > body.left && x - footWidth / 2 < body.right &&
+        y > body.top && y - footHeight < body.bottom
+    })
+    return blocked ? fallback : position
   }
   contains(area: Area, foot: Point) {
     return foot.x >= area.x && foot.x < area.x + area.width && foot.y >= area.y && foot.y < area.y + area.height

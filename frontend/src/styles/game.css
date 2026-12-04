@@ -22,3 +22,8 @@ button:focus-visible { outline: 3px solid #ae6543; outline-offset: 3px }
 .secondary { background: transparent; color: #365944 }
 .secondary:hover { background: #e9eddc }
 .settings { padding: 8px 20px }
+.hud { display: flex; gap: 12px 22px; flex-wrap: wrap; margin: 10px 0 14px }
+.hud dt { color: #705e41; font-size: .8rem }
+.hud dd { margin: 2px 0 0; font-weight: 650; font-variant-numeric: tabular-nums }
+.actions { flex-shrink: 1 }
+button:disabled { cursor: default }

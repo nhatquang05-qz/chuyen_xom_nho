@@ -1,5 +1,6 @@
 import type Phaser from 'phaser'
 import type { WorldScene } from '../scenes/WorldScene'
+import { sessions } from '../state/GameSessionManager'
 
 export class DebugOverlay {
   private text: Phaser.GameObjects.Text
@@ -26,11 +27,13 @@ export class DebugOverlay {
     this.nextRefresh = time + 125
     const { player, manager, transition } = runtime
     const camera = this.scene.cameras.main
+    const metadata = sessions.getCurrentSession()?.getMetadata()
     this.text.setText([
       `FPS ${Math.round(this.scene.game.loop.actualFps)} | ${this.scene.scene.key} | ${manager.map.id}`,
       `Player ${Math.round(player.x)},${Math.round(player.y)} | ${player.state} ${player.facing}`,
       `Camera ${Math.round(camera.scrollX)},${Math.round(camera.scrollY)} | Entities ${manager.entities.size}`,
       `Transition: ${transition}`,
+      `Session: ${metadata?.saveId} | v${metadata?.schemaVersion} r${metadata?.revision}`,
     ])
   }
 }

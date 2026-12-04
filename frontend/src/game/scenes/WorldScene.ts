@@ -7,6 +7,7 @@ import { InputManager } from '../managers/InputManager'
 import { MapManager, resolveArrival } from '../managers/MapManager'
 import { CameraController } from '../systems/CameraController'
 import { DebugOverlay } from '../systems/DebugOverlay'
+import { sessions } from '../state/GameSessionManager'
 
 interface Runtime {
   manager: MapManager
@@ -23,10 +24,16 @@ export class WorldScene extends Phaser.Scene {
   private interaction?: string
   constructor() { super('World') }
 
-  create({ mapId, spawn }: { mapId?: string; spawn?: string } = {}) {
-    const arrival = resolveArrival(mapId, spawn)
+  create({ mapId, spawn, resume }: { mapId?: string; spawn?: string; resume?: boolean } = {}) {
+    const store = sessions.getCurrentSession()
+    if (!store) { this.scene.start('MainMenu'); return }
+    const saved = store.getPlayer()
+    const arrival = resolveArrival(resume ? saved.mapId : mapId, spawn)
     const manager = new MapManager(this, arrival.map)
-    const player = new Player(this, arrival.spawn)
+    const position = resume && saved.mapId === arrival.map.id
+      ? manager.safeRestore(saved.position, arrival.spawn) : arrival.spawn
+    const player = new Player(this, position)
+    player.facing = saved.facingDirection
     manager.attach(player)
     const controls = new InputManager(this)
     controls.movementEnabled = false
@@ -36,16 +43,39 @@ export class WorldScene extends Phaser.Scene {
     this.portalArmed = false
     if (engine.debug) this.debug = new DebugOverlay(this)
     const unsubscribe = onEvent('OPEN_MENU', () => this.leave(() => this.scene.start('MainMenu')))
+    const sync = () => store.updatePlayerLocation(arrival.map.id, player, player.facing)
+    let wasMoving = false
+    let lastSync = 0
+    const afterPhysics = (time: number) => {
+      const moving = player.state !== 'idle'
+      if ((!moving && wasMoving) || (moving && time - lastSync >= 1000)) {
+        sync()
+        lastSync = time
+      }
+      wasMoving = moving
+    }
+    this.events.on(Phaser.Scenes.Events.POST_UPDATE, afterPhysics)
+    const stopExport = onEvent('SYNC_PLAYER', sync)
+    const stopSession = sessions.subscribe(() => {
+      this.cameras.main.resetFX()
+      if (sessions.hasActiveSession()) this.scene.restart({ resume: true })
+      else this.scene.start('MainMenu')
+    })
     onSceneExit(this, () => {
+      sync()
+      this.events.off(Phaser.Scenes.Events.POST_UPDATE, afterPhysics)
+      stopExport()
+      stopSession()
       unsubscribe()
       this.endInteraction()
       manager.entities.clear()
       this.runtime = undefined
       this.debug = undefined
     })
+    sync()
     signal('SCENE_CHANGED', 'World')
     signal('MAP_CHANGED', { id: arrival.map.id, name: arrival.map.name })
-    signal('PLAYER_SPAWNED', arrival.spawn)
+    signal('PLAYER_SPAWNED', { x: player.x, y: player.y })
     camera.fadeIn(() => { runtime.transition = 'ready'; controls.movementEnabled = true })
   }
 

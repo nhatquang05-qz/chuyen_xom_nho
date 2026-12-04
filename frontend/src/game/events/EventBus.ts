@@ -8,8 +8,10 @@ type GameEvents = {
   INTERACTION_ENDED: string
   GAME_PAUSED: void
   GAME_RESUMED: void
-  OPEN_WORLD: void
+  OPEN_WORLD: 'new' | 'continue'
   OPEN_MENU: void
+  SESSION_CHANGED: void
+  SYNC_PLAYER: void
 }
 const bus = new EventTarget()
 
