@@ -1,11 +1,24 @@
-export type SceneName = 'menu' | 'world'
-export const eventBus = new EventTarget()
+export type SceneName = 'Boot' | 'Preload' | 'MainMenu' | 'World'
+type GameEvents = {
+  GAME_READY: void
+  SCENE_CHANGED: SceneName
+  MAP_CHANGED: { id: string; name: string }
+  PLAYER_SPAWNED: { x: number; y: number }
+  INTERACTION_STARTED: string
+  INTERACTION_ENDED: string
+  GAME_PAUSED: void
+  GAME_RESUMED: void
+  OPEN_WORLD: void
+  OPEN_MENU: void
+}
+const bus = new EventTarget()
 
-export function onEvent(name: 'open-world' | 'open-menu' | SceneName, listener: () => void) {
-  eventBus.addEventListener(name, listener)
-  return () => eventBus.removeEventListener(name, listener)
+export function onEvent<K extends keyof GameEvents>(name: K, listener: (data: GameEvents[K]) => void) {
+  const handler = (event: Event) => listener((event as CustomEvent<GameEvents[K]>).detail)
+  bus.addEventListener(name, handler)
+  return () => bus.removeEventListener(name, handler)
 }
 
-export function signal(name: 'open-world' | 'open-menu' | SceneName) {
-  eventBus.dispatchEvent(new Event(name))
+export function signal<K extends keyof GameEvents>(name: K, ...args: GameEvents[K] extends void ? [] : [GameEvents[K]]) {
+  bus.dispatchEvent(new CustomEvent(name, { detail: args[0] }))
 }

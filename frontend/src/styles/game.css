@@ -18,3 +18,7 @@ button:hover { background: #294936 }
 button:disabled { opacity: .7 }
 button:focus-visible { outline: 3px solid #ae6543; outline-offset: 3px }
 @media (max-width: 600px) { .caption { align-items: flex-start; flex-direction: column; gap: 14px } }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0 }
+.secondary { background: transparent; color: #365944 }
+.secondary:hover { background: #e9eddc }
+.settings { padding: 8px 20px }

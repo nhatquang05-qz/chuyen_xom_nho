@@ -1,11 +1,42 @@
-# Kiến trúc Phase 0.1
+# Kiến trúc engine · Phase 0.2
 
-React giữ menu, nút điều hướng và tên cảnh. GameContainer đăng ký EventBus trước khi mount Phaser và trả lại hàm dọn dẹp khi unmount. mountGame chờ tín hiệu DESTROY của instance cũ trước khi tạo instance kế tiếp. Cặp sự kiện open-world và open-menu là yêu cầu chuyển cảnh. Cặp world và menu xác nhận cảnh đích đã sẵn sàng.
+## Từ React đến Test World
 
-BootScene chuyển sang PreloadScene, điểm nạp tài nguyên chung về sau. MainMenuScene vẽ minh họa bằng một đối tượng Graphics. WorldScene nhận mapId và đọc định nghĩa trong game/data/maps.ts. scene.start dừng cảnh nguồn. Mỗi cảnh gỡ listener bên ngoài Phaser ở SHUTDOWN. Đối tượng hiển thị và tween do cảnh sở hữu. Khi bổ sung tilemap, chuyển map bằng cách khởi động lại WorldScene với mapId mới, nạp tài nguyên theo map và giải phóng texture riêng sau khi hết người dùng.
+`GameContainer` đăng ký EventBus, sau đó gọi `mountGame`. Khi React unmount, component gỡ subscription và yêu cầu Phaser hủy game. Lần mount kế tiếp chờ DESTROY. Menu, cài đặt placeholder và nhãn tên map thuộc React. Phaser giữ input, vị trí, camera, physics và render.
 
-Phaser điều khiển camera, render và animation trong một game loop, mục tiêu 60 FPS. Khung logic 640 × 360 dùng FIT và pixelArt. Khi thêm vật lý, dùng hệ vật lý trong Phaser. UI chỉ nhận sự kiện thay đổi trạng thái có ý nghĩa.
+| Scene | Trách nhiệm |
+| --- | --- |
+| BootScene | Tạo một texture cỏ lặp lại dùng chung cho các map |
+| PreloadScene | Nạp mẫu pixel JSON của player, hiển thị tiến độ loader, ghi cảnh báo khi tải lỗi và sinh texture thay thế nếu thiếu dữ liệu |
+| MainMenuScene | Vẽ minh họa mở đầu, nhận OPEN_WORLD từ nút Bắt đầu |
+| WorldScene | Nhận mapId và spawn, tạo các hệ thống của map, xử lý tương tác và điều phối chuyển cảnh |
 
-Frontend chạy độc lập với API. Bước lưu trữ sau này sẽ chụp snapshot có phiên bản gồm mapId, vị trí, tiến độ tại các mốc gameplay. Đặt adapter IndexedDB ở frontend/src/services, gom các thay đổi trước khi ghi. Bản lưu cục bộ là đầu vào cho đồng bộ cloud khi có mạng. Tải lại trang khi mất mạng còn cần chiến lược cache app shell và tài nguyên.
+Cấu hình logic 640 × 360, FIT, auto-center, pixelArt, roundPixels và Phaser.AUTO nằm trong game/config. Arcade chạy bước vật lý cố định 60 Hz với gravity bằng 0. Camera bám trực tiếp, làm tròn pixel và kẹp theo kích thước map. Có thể đổi zoom, thời lượng fade, tốc độ và kích thước player trong engine.ts.
 
-Backend dùng Express, router health chỉ báo tiến trình đang phục vụ HTTP. Cấu hình MySQL được đọc khi getPool được gọi lần đầu. CORS lấy một origin từ môi trường. Middleware cuối chuỗi xử lý lỗi và giữ chi tiết lỗi phía server.
+## Map và entity
+
+Khai báo map trong game/data/maps.ts theo kiểu WorldMap. Tọa độ spawn và decoration là điểm chân. Collision, đường đi, vùng tương tác và portal dùng góc trên trái cùng chiều rộng/cao theo pixel. Mỗi map có spawn mặc định entry. ID map lạ chọn yard, spawn lạ chọn entry của map đã chọn. Surface dành chỗ cho Tiled JSON, ảnh nền và hybrid. MapManager hiện vẽ surface placeholder.
+
+MapManager đặt world bounds, tạo static bodies, nối player với collider và ghi nhận entity đang hoạt động. Tập entity gồm player, decoration và đối tượng đánh dấu tương tác. NPC và animal mới là loại dữ liệu dự phòng. Hàng rào, mặt đất và portal là hình học của map. Thân cây chặn ở chân, tán cây dùng depth theo Y. Lớp foreground dùng depth lớn hơn chiều cao map. Player chỉ đổi depth khi tọa độ chân làm tròn thay đổi.
+
+Player dùng vận tốc theo px/giây. Hướng chéo được chuẩn hóa, khi đứng lại giữ hướng nhìn cuối. Body nhỏ ở chân giúp đi phía sau cây. Giới hạn body được thu vào ở mép map để toàn bộ hình player vẫn ở trong khung.
+
+## Input và lifecycle
+
+InputManager sở hữu bộ phím theo scene, cung cấp held, pressed và released. Cạnh nhấn/nhả được giữ đến cuối frame để bắt cả cú nhấn nhanh. Đặt enabled = false để chặn đọc input hoặc movementEnabled = false để khóa riêng di chuyển. E bắt đầu tương tác trong vùng biển báo. Nhả E hoặc rời vùng sẽ kết thúc. Space và dãy phím số được dành cho các hệ thống sau.
+
+WorldScene đi qua entering → ready → leaving. Bước vào portal khi ready sẽ dừng vận tốc ngay, khóa di chuyển và fade out. Khi fade xong, scene.restart dọn world cũ rồi dựng map đích. Camera đặt ngay tại spawn, fade in xong mới cho đi. Portal chỉ được kích hoạt sau ít nhất một lần đứng ngoài vùng cổng trên map mới.
+
+Scene sở hữu display list, physics world, collider, key và camera. Phaser dọn các đối tượng này khi shutdown. onSceneExit dọn subscription bên ngoài cả khi shutdown lẫn destroy, xóa tập entity và bỏ reference runtime. Texture cỏ và player thuộc game, dùng lại giữa các map.
+
+## Sự kiện và debug
+
+SCENE_CHANGED mang tên scene. MAP_CHANGED mang ID và tên map. PLAYER_SPAWNED mang tọa độ một lần tại spawn. INTERACTION_STARTED và INTERACTION_ENDED mang ID vùng. GAME_READY phát khi xong preload. GAME_PAUSED và GAME_RESUMED đã có hợp đồng kiểu cho lớp trạng thái tương lai.
+
+F2 bật overlay và physics debug ở dev. Bản build có thể bật công cụ bằng VITE_GAME_DEBUG=true lúc build. Overlay Phaser đọc runtime tối đa 8 lần/giây khi đang hiển thị. Trạng thái hiển thị được giữ qua chuyển map trong cùng phiên.
+
+## API và lưu trữ về sau
+
+Frontend chạy độc lập với API. Endpoint health chỉ báo tiến trình HTTP sẵn sàng. Cấu hình MySQL được đọc khi getPool được gọi lần đầu. CORS lấy origin từ môi trường. Middleware lỗi giữ chi tiết lỗi phía server.
+
+Phase sau có thể chụp snapshot có phiên bản gồm mapId, vị trí, tiến độ tại các mốc gameplay. Adapter IndexedDB thuộc frontend/src/services. Khả năng tải lại khi mất mạng còn cần cache app shell và tài nguyên.

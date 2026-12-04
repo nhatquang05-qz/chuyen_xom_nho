@@ -1,6 +1,8 @@
 # Chuyện Xóm Nhỏ
 
-Nền tảng cho một Cozy RPG pixel art lấy bối cảnh quê ngoại miền Tây Nam Bộ. Phiên bản 0.1 mở một tấm bưu thiếp làng quê. Chọn **Mở cảnh thử** để xem lưới bản đồ và ô đánh dấu chuyển động, rồi chọn **Về màn hình chính** để quay lại.
+Nền tảng cho một Cozy RPG pixel art lấy bối cảnh quê ngoại miền Tây Nam Bộ. Ở phiên bản 0.2, chọn **Bắt đầu** để vào Sân nhà ngoại (map A). Đi về bên phải theo đường đất và bước vào ô **LỐI** để sang Bờ kênh (map B). Cổng về nằm bên trái điểm đến.
+
+Dùng WASD hoặc phím mũi tên để đi, giữ Shift để chạy, giữ E ở biển báo để thử sự kiện tương tác. Escape trở về menu. Trong chế độ phát triển, F2 bật/tắt overlay chẩn đoán và khung va chạm.
 
 ## Chạy trên Windows PowerShell
 
