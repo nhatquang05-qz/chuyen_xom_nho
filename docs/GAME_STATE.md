@@ -62,3 +62,4 @@ React nghe SESSION_CHANGED để biết khi nào phiên được thay thế. Wor
 Đặt adapter IndexedDB trong frontend/src/services. Dùng saveId làm khóa, lưu metadata cùng snapshot trong một transaction. Gom các revision thay đổi trước khi ghi, chụp qua exportSnapshot và chỉ đánh dấu revision là đã lưu sau khi transaction thành công. Khi tải lại, đọc snapshot qua restoreSnapshot. Cần kiểm tra phiên bản, xử lý lỗi quota và kiểm thử thứ tự hoàn tất của các lần ghi liên tiếp.
 
 Phase 0.4 đã bổ sung IndexedDB và autosave. Xem [Save System](./SAVE_SYSTEM.md) trong docs để biết lifecycle, recovery và giới hạn hiện tại.
+Schema và validator chung hiện nằm trong shared/. Phase 0.5 bổ sung pause vật lý và movement, còn dữ liệu persistent và autosave giữ lifecycle cấp ứng dụng.

@@ -31,9 +31,10 @@ export function GameContainer() {
   const host = useRef<HTMLDivElement>(null)
   const [scene, setScene] = useState<SceneName>('Boot')
   const [settings, setSettings] = useState(false)
+  const [paused, setPaused] = useState(false)
   const store = useSyncExternalStore(sessions.subscribe, sessions.getCurrentSession)
   useEffect(() => {
-    const sceneChanged = onEvent('SCENE_CHANGED', setScene)
+    const sceneChanged = onEvent('SCENE_CHANGED', value => { setScene(value); setPaused(false) })
     const dispose = mountGame(host.current!)
     return () => { sceneChanged(); dispose() }
   }, [])
@@ -48,7 +49,7 @@ export function GameContainer() {
   }
   const world = scene === 'World'
   return <main>
-    <header><span className="brand"><i aria-hidden="true">✿</i> Chuyện Xóm Nhỏ</span><span>Phiên bản 0.3</span></header>
+    <header><span className="brand"><i aria-hidden="true">✿</i> Chuyện Xóm Nhỏ</span><span>Phiên bản 0.5</span></header>
     <p role="status">{save.loading ? "Đang kiểm tra bản lưu..." : save.message}</p>
     {scene === "MainMenu" && save.record && <p>{save.record.snapshot.player.name} · Ngày {save.record.snapshot.time.day} · {maps[save.record.snapshot.player.mapId]?.name} · {new Date(save.record.savedAt).toLocaleString("vi-VN")}</p>}
     <section className="postcard">
@@ -57,7 +58,13 @@ export function GameContainer() {
         <div>{world && store ? <WorldCaption store={store} /> : <>
           <p className="location">MIỀN TÂY NAM BỘ</p><h1>Chuyện Xóm Nhỏ</h1>
           <p>Theo con đường đất, về thăm nhà ngoại.</p></>}</div>
-        <div className="actions">{world ? <button onClick={() => signal('OPEN_MENU')}>Về màn hình chính</button>
+        <div className="actions">{world ? <>
+          <button onClick={() => {
+            signal(paused ? 'GAME_RESUMED' : 'GAME_PAUSED')
+            setPaused(!paused)
+          }}>{paused ? 'Tiếp tục chơi' : 'Tạm dừng'}</button>
+          {paused && <p role="status">Đang tạm dừng</p>}
+          <button onClick={() => signal('OPEN_MENU')}>Về màn hình chính</button></>
           : scene === 'MainMenu' ? <>
             <button disabled={save.loading} onClick={start}>Trò chơi mới</button>
             <button className="secondary" disabled={save.loading || !store} onClick={() => {

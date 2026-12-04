@@ -42,3 +42,5 @@ Frontend chạy độc lập với API. Endpoint health chỉ báo tiến trình
 GameStateStore quản lý dữ liệu phiên dạng JSON, tách khỏi vòng lặp Phaser. GameSessionManager giữ store qua chuyển map và quay về menu. WorldScene đồng bộ theo mốc và ghép map với vị trí chân trong một commit. React chỉ nhận thay đổi của phiên và các trường HUD. Xem hợp đồng actions, snapshot và hướng tích hợp IndexedDB trong [Game State](GAME_STATE.md).
 
 Phase 0.4 đã bổ sung IndexedDB và autosave. Xem [Save System](./SAVE_SYSTEM.md) trong docs để biết lifecycle, recovery và giới hạn hiện tại.
+
+Phase 0.5 tách Express app khỏi lifecycle server. Repository MySQL quản lý transaction, service kiểm tra dữ liệu và chủ sở hữu do lớp gọi cung cấp. Snapshot schema/validator thuần TypeScript chuyển sang shared và frontend re-export để giữ entry point cũ. Backend build nằm ở backend/dist/backend/src, shared build nằm ở backend/dist/shared. Xem DATABASE.md và API_CONTRACT.md.

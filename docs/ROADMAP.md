@@ -8,3 +8,6 @@
 | 0.4 · Local Auto-save | Đề xuất adapter IndexedDB và gom thay đổi theo revision | Tải lại đúng phiên, xử lý lỗi ghi và tránh bản ghi cũ ghi đè revision mới |
 
 Phase 0.4 đã bổ sung IndexedDB và autosave. Xem [Save System](./SAVE_SYSTEM.md) trong docs để biết lifecycle, recovery và giới hạn hiện tại.
+
+| 0.5 | Backend/save API foundation, shared validator, migration và service | Đã build/test fixture, chờ integration MySQL thật |
+| 0.6 | Asset Pipeline & Map Renderer | Đề xuất manifest asset, renderer cho Tiled và quản lý tài nguyên theo map |

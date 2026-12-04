@@ -22,6 +22,7 @@ export class WorldScene extends Phaser.Scene {
   private debug?: DebugOverlay
   private portalArmed = false
   private interaction?: string
+  private paused = false
   constructor() { super('World') }
 
   create({ mapId, spawn, resume }: { mapId?: string; spawn?: string; resume?: boolean } = {}) {
@@ -39,6 +40,7 @@ export class WorldScene extends Phaser.Scene {
     controls.movementEnabled = false
     const camera = new CameraController(this.cameras.main, arrival.map, player)
     const runtime: Runtime = { manager, player, controls, camera, transition: 'entering' }
+    this.paused = false
     this.runtime = runtime
     this.portalArmed = false
     if (engine.debug) this.debug = new DebugOverlay(this)
@@ -56,6 +58,22 @@ export class WorldScene extends Phaser.Scene {
     }
     this.events.on(Phaser.Scenes.Events.POST_UPDATE, afterPhysics)
     const stopExport = onEvent('SYNC_PLAYER', sync)
+    const pause = onEvent('GAME_PAUSED', () => {
+      if (runtime.transition !== 'ready') return
+      this.paused = true
+      controls.movementEnabled = false
+      player.move(controls)
+      this.physics.pause()
+      this.tweens.pauseAll()
+      sync()
+    })
+    const resumeGame = onEvent('GAME_RESUMED', () => {
+      if (!this.paused) return
+      this.paused = false
+      this.physics.resume()
+      this.tweens.resumeAll()
+      controls.movementEnabled = true
+    })
     const stopSession = sessions.subscribe(() => {
       this.cameras.main.resetFX()
       if (sessions.hasActiveSession()) this.scene.restart({ resume: true })
@@ -65,6 +83,8 @@ export class WorldScene extends Phaser.Scene {
       sync()
       this.events.off(Phaser.Scenes.Events.POST_UPDATE, afterPhysics)
       stopExport()
+      pause()
+      resumeGame()
       stopSession()
       unsubscribe()
       this.endInteraction()
@@ -82,6 +102,11 @@ export class WorldScene extends Phaser.Scene {
   private leave(next: () => void) {
     const runtime = this.runtime
     if (!runtime || runtime.transition !== 'ready') return
+    if (this.paused) {
+      this.paused = false
+      this.physics.resume()
+      this.tweens.resumeAll()
+    }
     this.endInteraction()
     runtime.transition = 'leaving'
     runtime.controls.movementEnabled = false
@@ -100,6 +125,7 @@ export class WorldScene extends Phaser.Scene {
     const { controls, player, manager } = runtime
     if (this.debug && controls.pressed('debug')) this.debug.toggle()
     this.debug?.update(time)
+    if (this.paused) return
     player.move(controls)
     if (runtime.transition !== 'ready') return
     if (controls.pressed('escape')) {

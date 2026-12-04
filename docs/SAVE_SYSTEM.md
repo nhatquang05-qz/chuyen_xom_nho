@@ -15,3 +15,5 @@ Chơi và lưu tiếp khi tài nguyên đã tải và mạng bị ngắt dùng h
 Các giới hạn hiện tại gồm chưa có nút sửa/xóa dữ liệu lỗi, chưa có export file trong UI, chưa có kiểm thử quota/upgrade blocked và chưa benchmark dài hạn. Cloud Save về sau có thể dùng SaveRepository làm đầu vào, cần thêm định danh thiết bị và chính sách giải quyết xung đột revision.
 
 Đã kiểm tra Edge với IndexedDB thật cho tạo mới, autosave sau di chuyển, reload/tiếp tục, về menu, đóng/mở tab, main lỗi dùng backup, cả hai lỗi và schema mới hơn. Chưa kiểm chứng đầy đủ multi-tab, thay phiên khi transaction treo, mất mạng, portal persistence và lỗi quota.Khi cả hai bản không hợp lệ, xác nhận Trò chơi mới mở lại quyền ghi cho repository. Schema tương lai vẫn khóa ghi.
+
+Phase 0.5 sửa cleanup khi open IndexedDB bị blocked, xử lý abort read và synchronous write exception. Bảo vệ schema tương lai ở cả record và snapshot của main/backup. Đã thử repository độc lập phát hiện stale writer, lỗi quota giả lập, map B qua reload và autosave khi ngắt mạng trong Edge. Pause dừng physics và movement, timer autosave vẫn hoạt động. Kiểm thử quota là fault injection, chưa tạo đầy ổ đĩa thật.

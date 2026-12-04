@@ -1,13 +1,14 @@
-import express from 'express'
-import cors from 'cors'
+import { createApp } from './app.js'
 import { env } from './config/env.js'
-import { health } from './routes/health.js'
-import { errorHandler } from './middlewares/errorHandler.js'
+import { closePool } from './config/database.js'
 
-const app = express()
-app.disable('x-powered-by')
-app.use(cors({ origin: env.origin }))
-app.use('/api', health)
-app.use((_req, res) => res.status(404).json({ error: 'Not found' }))
-app.use(errorHandler)
-app.listen(env.port, () => console.log(`API listening on port ${env.port}`))
+const server = createApp().listen(env.port, () => console.log(`API listening on port ${env.port}`))
+let stopping = false
+function shutdown() {
+  if (stopping) return
+  stopping = true
+  server.close(() => { void closePool().then(() => process.exit(0)) })
+  setTimeout(() => process.exit(1), 10000).unref()
+}
+process.once('SIGINT', shutdown)
+process.once('SIGTERM', shutdown)

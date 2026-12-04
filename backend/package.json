@@ -7,7 +7,9 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "start": "node dist/server.js"
+    "start": "node dist/backend/src/server.js",
+    "db:migrate": "tsx database/scripts/migrate.ts",
+    "db:status": "tsx database/scripts/migrate.ts --status"
   },
   "dependencies": {
     "express": "^5.1.0",

@@ -38,3 +38,11 @@ Build và type-check thành công cho frontend/backend. Health trả HTTP 200. V
 
 Chưa kiểm chứng toàn bộ ma trận concurrency, portal persistence, quota, upgrade blocked và hiệu năng dài hạn. Khi dữ liệu không thể phục hồi, trò chơi mới hiện chỉ chạy trong bộ nhớ do khóa ghi bảo vệ dữ liệu. Phase 0.4 cần bổ sung luồng xác nhận thay bản hỏng và hoàn tất ma trận kiểm thử trước khi nghiệm thu đầy đủ. Phase 0.5 đề xuất củng cố lưu trữ và quản lý trạng thái tạm dừng.
 Đã bổ sung xác nhận Trò chơi mới để thay bản lỗi khi cả main và backup không hợp lệ. Luồng này chưa được kiểm chứng runtime.
+
+## 05/12/2026 · Phase 0.5
+
+Đã dựng app HTTP, readiness, request ID, body limit và lỗi chuẩn hóa. Migration gồm users, game_saves, game_save_backups và runner checksum/advisory lock. Repository dùng transaction, owner lock, optimistic server version và ba backup. Service validate bằng schema dùng chung với frontend. Save routes bị chặn 401 chờ authentication.
+
+Tám test Node đạt gồm state, validator, HTTP parser/body limit, readiness lỗi, auth guard, service fixture stale/concurrent version và repository fixture rollback khi backup lỗi. Bản build backend chạy được, health 200, readiness 503 với cổng MySQL không khả dụng, save 401. Edge đạt map B qua reload, pause/resume tại chỗ, autosave sau ngắt mạng. Repository độc lập bắt stale writer, quota injection trả lỗi. Type-check/build đạt, bundle frontend vẫn có cảnh báo kích thước.
+
+Chưa có MySQL test nên migration rerun, SQL retention, restore và transaction concurrency thật chưa được xác minh. Chưa chạy toàn bộ ma trận IndexedDB gồm upgrade blocked thật, quota thật, thay phiên khi write treo và nhiều tab UI đồng thời. Không có integration PASS cho các trường hợp này. Phase 0.6 đề xuất Asset Pipeline & Map Renderer.

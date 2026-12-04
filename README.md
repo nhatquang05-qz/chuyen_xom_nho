@@ -58,3 +58,9 @@ AGENTS.md  README.md  .gitignore  package.json  package-lock.json
 Các thư mục dự phòng dùng .gitkeep để có mặt trong bản clone. Đọc [kiến trúc](docs/ARCHITECTURE.md), [trạng thái phiên chơi](docs/GAME_STATE.md), [thiết kế game](docs/GAME_DESIGN.md), [định hướng mỹ thuật](docs/ART_DIRECTION.md), [quy chuẩn asset](docs/ASSET_GUIDELINES.md), [lộ trình](docs/ROADMAP.md) và [nhật ký](docs/DEVELOPMENT_LOG.md).
 
 Phase 0.4 đã bổ sung IndexedDB và autosave. Xem [Save System](docs/SAVE_SYSTEM.md) trong docs để biết lifecycle, recovery và giới hạn hiện tại.
+
+## Backend và database
+
+Xem [Database](docs/DATABASE.md) để tạo MySQL database và cấu hình MYSQL_* trong backend/.env. Từ root chạy npm run db:status, npm run db:migrate, npm run test, npm run typecheck và npm run build. Start bản build bằng npm start -w backend. Nếu MySQL từ chối kết nối, kiểm tra dịch vụ, host/port, tài khoản và quyền database. /api/health vẫn phục vụ, /api/ready báo 503. Frontend tiếp tục chơi và lưu local độc lập.
+
+Save API đang được chặn bằng 401 để chờ authentication. Xem [API contract](docs/API_CONTRACT.md). Nút Tạm dừng trong world dừng vật lý và movement, Tiếp tục chơi khôi phục tại chỗ, autosave vẫn chạy.
