@@ -110,6 +110,7 @@ export class WorldScene extends Phaser.Scene {
     if (this.interaction && (!zone || !controls.held('interact'))) this.endInteraction()
     if (controls.pressed('interact') && zone && !this.interaction) {
       this.interaction = zone.id
+      sessions.getCurrentSession()?.setMapObjectState(manager.map.id, 'interacted', zone.id, true)
       signal('INTERACTION_STARTED', zone.id)
     }
     const portal = manager.map.portals.find(area => manager.contains(area, player))

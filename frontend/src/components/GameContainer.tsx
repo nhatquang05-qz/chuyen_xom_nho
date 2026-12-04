@@ -1,3 +1,4 @@
+import { autosave } from '../game/managers/AutoSaveManager'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { mountGame } from '../game/core/mountGame'
 import { onEvent, signal, type SceneName } from '../game/events/EventBus'
@@ -25,6 +26,8 @@ function WorldCaption({ store }: { store: GameStateStore }) {
 }
 
 export function GameContainer() {
+  const save = useSyncExternalStore(autosave.subscribe, autosave.getStatus)
+  useEffect(() => autosave.start(), [])
   const host = useRef<HTMLDivElement>(null)
   const [scene, setScene] = useState<SceneName>('Boot')
   const [settings, setSettings] = useState(false)
@@ -35,8 +38,9 @@ export function GameContainer() {
     return () => { sceneChanged(); dispose() }
   }, [])
   function start() {
-    const replace = sessions.hasActiveSession()
+    const replace = sessions.hasActiveSession() || save.status === 'error'
     if (replace && !window.confirm('Thay phiên hiện tại bằng trò chơi mới? Tiến trình trong phiên này sẽ mất.')) return
+    autosave.confirmNewGame()
     if (sessions.createNewGame(replace)) {
       setSettings(false)
       signal('OPEN_WORLD', 'new')
@@ -45,6 +49,8 @@ export function GameContainer() {
   const world = scene === 'World'
   return <main>
     <header><span className="brand"><i aria-hidden="true">✿</i> Chuyện Xóm Nhỏ</span><span>Phiên bản 0.3</span></header>
+    <p role="status">{save.loading ? "Đang kiểm tra bản lưu..." : save.message}</p>
+    {scene === "MainMenu" && save.record && <p>{save.record.snapshot.player.name} · Ngày {save.record.snapshot.time.day} · {maps[save.record.snapshot.player.mapId]?.name} · {new Date(save.record.savedAt).toLocaleString("vi-VN")}</p>}
     <section className="postcard">
       <div className="landscape" role="img" aria-label={world ? 'Bản đồ đang chơi' : 'Nếp nhà bên ruộng lúa và dòng kênh'} ref={host} />
       <div className="caption">
@@ -53,8 +59,8 @@ export function GameContainer() {
           <p>Theo con đường đất, về thăm nhà ngoại.</p></>}</div>
         <div className="actions">{world ? <button onClick={() => signal('OPEN_MENU')}>Về màn hình chính</button>
           : scene === 'MainMenu' ? <>
-            <button onClick={start}>Trò chơi mới</button>
-            <button className="secondary" disabled={!store} onClick={() => {
+            <button disabled={save.loading} onClick={start}>Trò chơi mới</button>
+            <button className="secondary" disabled={save.loading || !store} onClick={() => {
               setSettings(false)
               signal('OPEN_WORLD', 'continue')
             }}>Tiếp tục</button>

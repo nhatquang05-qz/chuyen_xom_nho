@@ -1,6 +1,7 @@
 import type Phaser from 'phaser'
 import type { WorldScene } from '../scenes/WorldScene'
 import { sessions } from '../state/GameSessionManager'
+import { autosave } from '../managers/AutoSaveManager'
 
 export class DebugOverlay {
   private text: Phaser.GameObjects.Text
@@ -28,12 +29,14 @@ export class DebugOverlay {
     const { player, manager, transition } = runtime
     const camera = this.scene.cameras.main
     const metadata = sessions.getCurrentSession()?.getMetadata()
+    const save = autosave.getStatus()
     this.text.setText([
       `FPS ${Math.round(this.scene.game.loop.actualFps)} | ${this.scene.scene.key} | ${manager.map.id}`,
       `Player ${Math.round(player.x)},${Math.round(player.y)} | ${player.state} ${player.facing}`,
       `Camera ${Math.round(camera.scrollX)},${Math.round(camera.scrollY)} | Entities ${manager.entities.size}`,
       `Transition: ${transition}`,
       `Session: ${metadata?.saveId} | v${metadata?.schemaVersion} r${metadata?.revision}`,
+      `Save: ${save.status} | r${save.record?.revision ?? '-'} | ${save.record?.savedAt ?? '-'}`,
     ])
   }
 }

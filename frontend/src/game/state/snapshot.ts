@@ -2,7 +2,11 @@ import type { Facing, Snapshot } from './schema'
 
 type Check = (value: unknown) => boolean
 function record(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null && [Object.prototype, null].includes(Object.getPrototypeOf(v))
+  return typeof v === 'object' && v !== null && [Object.prototype, null].includes(Object.getPrototypeOf(v)) &&
+    Reflect.ownKeys(v).every(key => {
+      const property = Object.getOwnPropertyDescriptor(v, key)!
+      return typeof key === 'string' && property.enumerable && Object.hasOwn(property, 'value')
+    })
 }
 export const id = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0 &&
   !['__proto__', 'constructor', 'prototype'].includes(v)
@@ -16,8 +20,9 @@ const shape = (fields: Record<string, Check>): Check => value => record(value) &
   Reflect.ownKeys(value).length === Object.keys(fields).length &&
   Object.entries(fields).every(([key, check]) => Object.hasOwn(value, key) && check(value[key]))
 const dict = (check: Check): Check => v => record(v) && Reflect.ownKeys(v).every(k => id(k) && check(v[k]))
-const array = (check: Check): Check => v => Array.isArray(v) && Object.keys(v).length === v.length &&
-  Array.from(v).every(check)
+const array = (check: Check): Check => v => Array.isArray(v) && Reflect.ownKeys(v).length === v.length + 1 &&
+  Array.from({ length: v.length }, (_, i) => Object.getOwnPropertyDescriptor(v, i))
+    .every(property => property?.enumerable && Object.hasOwn(property, 'value') && check(property.value))
 const date = (v: unknown) => typeof v === 'string' && Number.isFinite(Date.parse(v)) &&
   new Date(v).toISOString() === v
 

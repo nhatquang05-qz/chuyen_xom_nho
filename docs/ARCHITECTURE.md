@@ -1,4 +1,4 @@
-# Kiến trúc engine · Phase 0.2
+# Kiến trúc engine và phiên chơi · Phase 0.3
 
 ## Từ React đến Test World
 
@@ -8,7 +8,7 @@
 | --- | --- |
 | BootScene | Tạo một texture cỏ lặp lại dùng chung cho các map |
 | PreloadScene | Nạp mẫu pixel JSON của player, hiển thị tiến độ loader, ghi cảnh báo khi tải lỗi và sinh texture thay thế nếu thiếu dữ liệu |
-| MainMenuScene | Vẽ minh họa mở đầu, nhận OPEN_WORLD từ nút Bắt đầu |
+| MainMenuScene | Vẽ minh họa mở đầu, nhận OPEN_WORLD từ Trò chơi mới hoặc Tiếp tục |
 | WorldScene | Nhận mapId và spawn, tạo các hệ thống của map, xử lý tương tác và điều phối chuyển cảnh |
 
 Cấu hình logic 640 × 360, FIT, auto-center, pixelArt, roundPixels và Phaser.AUTO nằm trong game/config. Arcade chạy bước vật lý cố định 60 Hz với gravity bằng 0. Camera bám trực tiếp, làm tròn pixel và kẹp theo kích thước map. Có thể đổi zoom, thời lượng fade, tốc độ và kích thước player trong engine.ts.
@@ -39,4 +39,6 @@ F2 bật overlay và physics debug ở dev. Bản build có thể bật công c�
 
 Frontend chạy độc lập với API. Endpoint health chỉ báo tiến trình HTTP sẵn sàng. Cấu hình MySQL được đọc khi getPool được gọi lần đầu. CORS lấy origin từ môi trường. Middleware lỗi giữ chi tiết lỗi phía server.
 
-Phase sau có thể chụp snapshot có phiên bản gồm mapId, vị trí, tiến độ tại các mốc gameplay. Adapter IndexedDB thuộc frontend/src/services. Khả năng tải lại khi mất mạng còn cần cache app shell và tài nguyên.
+GameStateStore quản lý dữ liệu phiên dạng JSON, tách khỏi vòng lặp Phaser. GameSessionManager giữ store qua chuyển map và quay về menu. WorldScene đồng bộ theo mốc và ghép map với vị trí chân trong một commit. React chỉ nhận thay đổi của phiên và các trường HUD. Xem hợp đồng actions, snapshot và hướng tích hợp IndexedDB trong [Game State](GAME_STATE.md).
+
+Phase 0.4 đã bổ sung IndexedDB và autosave. Xem [Save System](./SAVE_SYSTEM.md) trong docs để biết lifecycle, recovery và giới hạn hiện tại.

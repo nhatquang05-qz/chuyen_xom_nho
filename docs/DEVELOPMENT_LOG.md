@@ -21,3 +21,20 @@ Bốn vòng A → B → A qua cổng giữ một game, một body động, bốn
 Renderer hiện dùng placeholder, Tiled/ảnh nền/hybrid mới có kiểu dữ liệu. Test World dùng bàn phím. Kích thước bundle vẫn vượt ngưỡng cảnh báo của Vite. Chưa đo heap dài hạn hoặc benchmark 60 FPS trên thiết bị thật. Phase 0.3 đề xuất quản lý trạng thái phiên trong bộ nhớ.
 
 Type-check và build cả hai workspace thành công. Đã mở bản build production bằng WebGL trên Edge, vào world và quay về menu bằng Escape. API health trả {"status":"ok"}. Bundle JavaScript sau gzip khoảng 408 kB.
+
+## 05/12/2026 · Phase 0.3
+
+GameStateStore giữ snapshot v1 trong bộ nhớ. Mỗi lần tạo mới có ID riêng. Menu yêu cầu xác nhận khi thay phiên, cho tiếp tục tại vị trí chân và hướng nhìn đã lưu. HUD hiển thị tên, năng lượng, ngày giờ, tiền và map. F2 hiển thị thêm ID phiên, revision và schema version. Vùng tương tác hiện có ghi nhận biển báo theo ID của map.
+
+Đã chạy bốn nhóm test bằng Node test runner và tsx cho mặc định, validation, revision, subscription, snapshot độc lập và restore. Trên Edge đã kiểm tra hai vòng Sân nhà ngoại → Bờ kênh → Sân nhà ngoại, chụp cả lúc fade out và sau khi đến. Bốn lượt chuyển giữ một Phaser instance và số subscription ổn định. Kiểm tra thêm khi React unmount/mount cho thấy chỉ còn một canvas và một subscriber HUD sau khi vào lại world.
+
+Đã kiểm tra export trong lúc đi, vị trí khi dừng, giữ hướng khi tiếp tục, hủy và chấp nhận xác nhận trò chơi mới, ghi nhận tương tác biển báo và dữ liệu mặc định sau reset. HUD không render thêm trong phép đo lúc đi liên tục và dừng trên cùng map. Đã thử tọa độ trong hàng rào, trong thân cây, ngoài biên, map ID lạ và điểm nằm trong portal. Điểm không an toàn dùng entry. Khôi phục trong portal giữ nguyên map. Reload tab vô hiệu hóa nút Tiếp tục.
+
+Build và type-check thành công cho frontend/backend. Health trả HTTP 200. Vite cảnh báo chunk JavaScript khoảng 1,46 MB sau minify, 411 kB sau gzip. Chưa benchmark bộ nhớ dài hạn. Phase 0.4 đề xuất Local Auto-save qua IndexedDB. Mô tả hợp đồng trạng thái và snapshot mẫu nằm trong GAME_STATE.md.
+
+## 05/12/2026 · Phase 0.4
+
+Đã bổ sung SaveRepository, AutoSaveManager, tích hợp loading/menu/status và debug metadata. Edge xác nhận tạo mới, autosave sau di chuyển, reload/tiếp tục, đóng/mở tab và recovery main hỏng. Cả hai bản hỏng và phiên bản mới hơn báo lỗi. Type-check, build và bốn test state đạt. Health trả status ok.
+
+Chưa kiểm chứng toàn bộ ma trận concurrency, portal persistence, quota, upgrade blocked và hiệu năng dài hạn. Khi dữ liệu không thể phục hồi, trò chơi mới hiện chỉ chạy trong bộ nhớ do khóa ghi bảo vệ dữ liệu. Phase 0.4 cần bổ sung luồng xác nhận thay bản hỏng và hoàn tất ma trận kiểm thử trước khi nghiệm thu đầy đủ. Phase 0.5 đề xuất củng cố lưu trữ và quản lý trạng thái tạm dừng.
+Đã bổ sung xác nhận Trò chơi mới để thay bản lỗi khi cả main và backup không hợp lệ. Luồng này chưa được kiểm chứng runtime.

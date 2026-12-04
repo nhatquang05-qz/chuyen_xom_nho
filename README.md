@@ -1,8 +1,8 @@
 # Chuyện Xóm Nhỏ
 
-Nền tảng cho một Cozy RPG pixel art lấy bối cảnh quê ngoại miền Tây Nam Bộ. Ở phiên bản 0.2, chọn **Bắt đầu** để vào Sân nhà ngoại (map A). Đi về bên phải theo đường đất và bước vào ô **LỐI** để sang Bờ kênh (map B). Cổng về nằm bên trái điểm đến.
+Nền tảng cho một Cozy RPG pixel art lấy bối cảnh quê ngoại miền Tây Nam Bộ. Ở phiên bản 0.3, chọn **Trò chơi mới** để vào Sân nhà ngoại (map A). Đi về bên phải theo đường đất và bước vào ô **LỐI** để sang Bờ kênh (map B). Cổng về nằm bên trái điểm đến.
 
-Dùng WASD hoặc phím mũi tên để đi, giữ Shift để chạy, giữ E ở biển báo để thử sự kiện tương tác. Escape trở về menu. Trong chế độ phát triển, F2 bật/tắt overlay chẩn đoán và khung va chạm.
+Dùng WASD hoặc phím mũi tên để đi, giữ Shift để chạy, giữ E ở biển báo để thử sự kiện tương tác. Escape trở về menu và giữ phiên trong bộ nhớ. Chọn **Tiếp tục** để quay lại đúng vị trí và hướng nhìn. Tải lại trang sẽ kết thúc phiên. Trong chế độ phát triển, F2 bật/tắt overlay chẩn đoán và khung va chạm.
 
 ## Chạy trên Windows PowerShell
 
@@ -22,6 +22,7 @@ Mở http://localhost:5173 để xem game. API mặc định dùng cổng 3001. 
 ## Kiểm tra
 
 ```powershell
+node --import tsx --test tests/game-state.test.ts
 npm.cmd run typecheck
 npm.cmd run build
 # Khi API đang chạy
@@ -54,4 +55,6 @@ docs/  tests/
 AGENTS.md  README.md  .gitignore  package.json  package-lock.json
 ```
 
-Các thư mục dự phòng dùng .gitkeep để có mặt trong bản clone. Đọc [kiến trúc](docs/ARCHITECTURE.md), [thiết kế game](docs/GAME_DESIGN.md), [định hướng mỹ thuật](docs/ART_DIRECTION.md), [quy chuẩn asset](docs/ASSET_GUIDELINES.md), [lộ trình](docs/ROADMAP.md) và [nhật ký](docs/DEVELOPMENT_LOG.md).
+Các thư mục dự phòng dùng .gitkeep để có mặt trong bản clone. Đọc [kiến trúc](docs/ARCHITECTURE.md), [trạng thái phiên chơi](docs/GAME_STATE.md), [thiết kế game](docs/GAME_DESIGN.md), [định hướng mỹ thuật](docs/ART_DIRECTION.md), [quy chuẩn asset](docs/ASSET_GUIDELINES.md), [lộ trình](docs/ROADMAP.md) và [nhật ký](docs/DEVELOPMENT_LOG.md).
+
+Phase 0.4 đã bổ sung IndexedDB và autosave. Xem [Save System](docs/SAVE_SYSTEM.md) trong docs để biết lifecycle, recovery và giới hạn hiện tại.
