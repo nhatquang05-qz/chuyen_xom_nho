@@ -1,0 +1,20 @@
+* { box-sizing: border-box }
+:root { color: #344e40; background: #f5f1e4; font-family: 'Source Sans 3', 'Segoe UI', sans-serif }
+body { margin: 0; min-width: 280px; background-image: radial-gradient(#b8ac892b 1px, transparent 1px); background-size: 6px 6px }
+main { width: min(960px, 92%); margin: auto; padding-bottom: 40px }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 24px 0 18px; font-size: .84rem }
+.brand { font: bold 1.15rem Georgia, serif }
+.brand i { color: #a34d33; font-style: normal; margin-right: 6px }
+.postcard { background: #fffcf0; padding: clamp(8px, 1.3vw, 16px); border: 1px solid #cfc6ad; box-shadow: 4px 5px 0 #d9d2ba }
+.landscape { width: 100%; aspect-ratio: 16/9; background: #acd6cd; overflow: hidden }
+canvas { display: block; image-rendering: pixelated }
+.caption { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: clamp(14px, 3vw, 32px) clamp(5px, 1.8vw, 20px) 12px }
+.location { font-weight: 700; letter-spacing: .17em; color: #836440; font-size: .68rem }
+h1 { font: bold clamp(2rem, 4.8vw, 3.8rem)/1.15 Georgia, serif; margin: 6px 0 8px; letter-spacing: -.045em }
+p { margin: 0; line-height: 1.5 }
+button { background: #365944; color: #fffbed; padding: 12px 18px; border: 1px solid #294936; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer }
+button span { margin-left: 10px }
+button:hover { background: #294936 }
+button:disabled { opacity: .7 }
+button:focus-visible { outline: 3px solid #ae6543; outline-offset: 3px }
+@media (max-width: 600px) { .caption { align-items: flex-start; flex-direction: column; gap: 14px } }
