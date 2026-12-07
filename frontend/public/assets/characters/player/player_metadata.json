@@ -1,0 +1,31 @@
+{
+  "frameWidth": 32,
+  "frameHeight": 48,
+  "directions": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "footAnchor": {
+    "x": 16,
+    "y": 46
+  },
+  "animations": {
+    "idle": {
+      "file": "player_idle.png",
+      "framesPerDirection": 2,
+      "frameRate": 2
+    },
+    "walk": {
+      "file": "player_walk.png",
+      "framesPerDirection": 6,
+      "frameRate": 8
+    },
+    "run": {
+      "file": "player_run.png",
+      "framesPerDirection": 6,
+      "frameRate": 12
+    }
+  }
+}

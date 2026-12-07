@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { AssetRegistry, assetRegistry, resolveAssetUrl } from '../frontend/src/game/assets/AssetRegistry'
-import { buildDirectionalAnimations, getAnimationKey } from '../frontend/src/game/assets/AnimationRegistry'
+import { buildDirectionalAnimations, getAnimationKey, registerAssetAnimations } from '../frontend/src/game/assets/AnimationRegistry'
 import { collectMapAssetKeys } from '../frontend/src/game/assets/AssetManager'
+import { playerConfig } from '../frontend/src/game/config/engine'
 import { validateAllMaps, validateMap } from '../frontend/src/game/managers/MapValidator'
 import { extractTiledObjects, inspectTiledJson, type TiledMapRaw } from '../frontend/src/game/renderers/TiledMapRenderer'
 import { maps } from '../frontend/src/game/data/maps'
@@ -208,4 +209,90 @@ test('Test PNG fixtures and Tiled JSON fixture match expected dimensions and lay
   })
   assert.equal(badTiled.errors.length, 3)
   assert.equal(badTiled.warnings.length, 2)
+})
+
+test('Player spritesheets match player_metadata.json and register animations once without duplicates', () => {
+  const playerDir = path.resolve('frontend/public/assets/characters/player')
+  const meta = JSON.parse(fs.readFileSync(path.join(playerDir, 'player_metadata.json'), 'utf8')) as {
+    frameWidth: number
+    frameHeight: number
+    directions: string[]
+    footAnchor: { x: number; y: number }
+    animations: Record<'idle' | 'walk' | 'run', { file: string; framesPerDirection: number; frameRate: number }>
+  }
+
+  assert.equal(meta.frameWidth, 32)
+  assert.equal(meta.frameHeight, 48)
+  assert.deepEqual(meta.directions, ['down', 'left', 'right', 'up'])
+  assert.deepEqual(meta.footAnchor, { x: 16, y: 46 })
+
+  // Engine playerConfig active sprite metadata matches player_metadata.json and preserves 10x6 foot body
+  assert.equal(playerConfig.sprite.active.spriteWidth, meta.frameWidth)
+  assert.equal(playerConfig.sprite.active.spriteHeight, meta.frameHeight)
+  assert.equal(playerConfig.sprite.active.footAnchorX, meta.footAnchor.x)
+  assert.equal(playerConfig.sprite.active.footAnchorY, meta.footAnchor.y)
+  assert.equal(playerConfig.sprite.active.originX, meta.footAnchor.x / meta.frameWidth)
+  assert.equal(playerConfig.sprite.active.originY, meta.footAnchor.y / meta.frameHeight)
+  assert.equal(playerConfig.sprite.active.bodyWidth, playerConfig.footWidth)
+  assert.equal(playerConfig.sprite.active.bodyHeight, playerConfig.footHeight)
+
+  // Verify AssetRegistry entries & actual PNG dimensions
+  const specs: Array<{ key: string; action: 'idle' | 'walk' | 'run' }> = [
+    { key: 'player_idle', action: 'idle' },
+    { key: 'player_walk', action: 'walk' },
+    { key: 'player_run', action: 'run' },
+  ]
+
+  const createdKeys: string[] = []
+  const animStore = new Set<string>()
+  const fakeScene = {
+    textures: {
+      exists: (k: string) => specs.some(s => s.key === k),
+      get: (k: string) => {
+        const spec = specs.find(s => s.key === k)!
+        const total = meta.animations[spec.action].framesPerDirection * meta.directions.length
+        return { frameTotal: total + 1 } // includes __BASE
+      },
+    },
+    anims: {
+      exists: (k: string) => animStore.has(k),
+      generateFrameNumbers: (_key: string, cfg: { start: number; end: number }) =>
+        Array.from({ length: cfg.end - cfg.start + 1 }, (_, i) => ({ frame: cfg.start + i })),
+      create: (cfg: { key: string }) => {
+        createdKeys.push(cfg.key)
+        animStore.add(cfg.key)
+      },
+    },
+  } as unknown as import('phaser').Scene
+
+  for (const { key, action } of specs) {
+    const def = assetRegistry.get(key)
+    assert(def, `Expected "${key}" to be registered in assetRegistry`)
+    assert.equal(def.type, 'spritesheet')
+    assert.equal(def.group, 'shared')
+    assert.equal(def.frameWidth, meta.frameWidth)
+    assert.equal(def.frameHeight, meta.frameHeight)
+
+    const animMeta = meta.animations[action]
+    const expectedWidth = meta.frameWidth * animMeta.framesPerDirection
+    const expectedHeight = meta.frameHeight * meta.directions.length
+    assert.equal(def.frameCount, animMeta.framesPerDirection * meta.directions.length)
+    assert.deepEqual(readPngDimensions(path.join(playerDir, animMeta.file)), {
+      width: expectedWidth,
+      height: expectedHeight,
+    })
+
+    assert.equal(def.animations?.length, 4)
+    for (const anim of def.animations!) {
+      assert.equal(anim.frameRate, animMeta.frameRate)
+      assert.equal(anim.endFrame - anim.startFrame + 1, animMeta.framesPerDirection)
+    }
+
+    // Register twice to verify animation keys are never recreated
+    registerAssetAnimations(fakeScene, def)
+    registerAssetAnimations(fakeScene, def)
+  }
+
+  assert.equal(animStore.size, 12)
+  assert.equal(createdKeys.length, 12, 'Animations must be created exactly once and never duplicated')
 })

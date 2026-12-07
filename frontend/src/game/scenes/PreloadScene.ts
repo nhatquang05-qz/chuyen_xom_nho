@@ -27,6 +27,11 @@ export class PreloadScene extends Phaser.Scene {
         palette: { ...Phaser.Create.Palettes.ARNE16, '1': '#493f39', '2': '#e5b182', '3': '#654e40', '4': '#b45d43', '5': '#475e55' },
       })
     }
+    for (const key of ['player_idle', 'player_walk', 'player_run']) {
+      if (this.textures.exists(key)) {
+        this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST)
+      }
+    }
     assetManager.registerSharedAnimations(this)
     signal('GAME_READY')
     this.scene.start('MainMenu')

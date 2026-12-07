@@ -5,7 +5,17 @@ import type { AssetDefinition } from '../types/assets'
 import type { WorldMap } from '../types/world'
 
 export const FALLBACK_TEXTURE_KEY = '__fallback_missing__'
-const PROTECTED_TEXTURE_KEYS = new Set(['__DEFAULT', '__MISSING', '__WHITE', 'grass', 'player', FALLBACK_TEXTURE_KEY])
+const PROTECTED_TEXTURE_KEYS = new Set([
+  '__DEFAULT',
+  '__MISSING',
+  '__WHITE',
+  'grass',
+  'player',
+  'player_idle',
+  'player_walk',
+  'player_run',
+  FALLBACK_TEXTURE_KEY,
+])
 
 export interface AssetLoadResult {
   requested: string[]

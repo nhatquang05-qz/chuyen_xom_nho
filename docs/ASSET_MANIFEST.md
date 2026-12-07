@@ -2,11 +2,14 @@
 
 Tài liệu này mô tả các asset đang có ở Phase 0.6 và danh sách quy ước asset chính thức cần chuẩn bị từ Phase 1.1 trở đi.
 
-## 1. Assets hiện có (Phase 0.6)
+## 1. Assets hiện có (Phase 1.1)
 
 | Asset Key | Loại | Nhóm | Đường dẫn (`frontend/public/assets/`) | Kích thước / Frame | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| `player-pattern` | `json` | `shared` | `characters/test_player.json` | 16 × 24 (sinh texture) | Placeholder player hiện tại |
+| `player_idle` | `spritesheet` | `shared` | `characters/player/player_idle.png` | 32 × 48 (2 cột × 4 hàng, 2 FPS) | Hàng: down/left/right/up; foot anchor (16, 46) |
+| `player_walk` | `spritesheet` | `shared` | `characters/player/player_walk.png` | 32 × 48 (6 cột × 4 hàng, 8 FPS) | Hàng: down/left/right/up; foot anchor (16, 46) |
+| `player_run` | `spritesheet` | `shared` | `characters/player/player_run.png` | 32 × 48 (6 cột × 4 hàng, 12 FPS) | Hàng: down/left/right/up; foot anchor (16, 46) |
+| `player-pattern` | `json` | `shared` | `characters/test_player.json` | 16 × 24 (sinh texture) | Fallback placeholder khi spritesheet không tải được |
 | `test_bg_background` | `image` | `test` | `test/test_bg_background.png` | 640 × 360 | Fixture Background Renderer |
 | `test_bg_foreground` | `image` | `test` | `test/test_bg_foreground.png` | 640 × 360 | Fixture foreground overhang |
 | `test_tileset` | `image` | `test` | `test/test_tileset.png` | 64 × 16 (tile 16 × 16) | Fixture Tiled tileset (4 tile) |

@@ -55,6 +55,7 @@ export class WorldScene extends Phaser.Scene {
       this.endInteraction()
       this.debug?.destroy()
       this.debug = undefined
+      this.runtime?.player.stopAnimation()
       this.runtime?.manager.destroy()
       this.runtime = undefined
     })
@@ -139,8 +140,7 @@ export class WorldScene extends Phaser.Scene {
     const position = resume && saved.mapId === activeMap.id
       ? manager.safeRestore(saved.position, resolvedSpawn)
       : resolvedSpawn
-    const player = new Player(this, position)
-    player.facing = saved.facingDirection
+    const player = new Player(this, position, saved.facingDirection)
     manager.attach(player)
 
     const controls = new InputManager(this)
@@ -163,7 +163,13 @@ export class WorldScene extends Phaser.Scene {
 
     let wasMoving = false
     let lastSync = 0
+    const onWorldStep = (deltaSeconds: number) => {
+      if (!this.paused) {
+        player.onPhysicsStep(deltaSeconds)
+      }
+    }
     const afterPhysics = (time: number) => {
+      player.syncDepth()
       const moving = player.state !== 'idle'
       if ((!moving && wasMoving) || (moving && time - lastSync >= 1000)) {
         sync()
@@ -171,6 +177,7 @@ export class WorldScene extends Phaser.Scene {
       }
       wasMoving = moving
     }
+    this.physics.world.on(Phaser.Physics.Arcade.Events.WORLD_STEP, onWorldStep)
     this.events.on(Phaser.Scenes.Events.POST_UPDATE, afterPhysics)
 
     const unsubscribeMenu = onEvent('OPEN_MENU', () => this.leave(() => this.scene.start('MainMenu')))
@@ -181,8 +188,9 @@ export class WorldScene extends Phaser.Scene {
     const pause = onEvent('GAME_PAUSED', () => {
       if (runtime.transition !== 'ready') return
       this.paused = true
+      this.debug?.stopPreview()
       controls.movementEnabled = false
-      player.move(controls)
+      player.pauseAnimation()
       this.physics.pause()
       this.tweens.pauseAll()
       sync()
@@ -192,6 +200,7 @@ export class WorldScene extends Phaser.Scene {
       this.paused = false
       this.physics.resume()
       this.tweens.resumeAll()
+      player.resumeAnimation()
       controls.movementEnabled = true
     })
     const stopSession = sessions.subscribe(() => {
@@ -202,6 +211,7 @@ export class WorldScene extends Phaser.Scene {
 
     cleanups.push(() => {
       sync()
+      this.physics.world.off(Phaser.Physics.Arcade.Events.WORLD_STEP, onWorldStep)
       this.events.off(Phaser.Scenes.Events.POST_UPDATE, afterPhysics)
       stopExport()
       stopDebugSwitch()
@@ -265,7 +275,9 @@ export class WorldScene extends Phaser.Scene {
       this.paused = false
       this.physics.resume()
       this.tweens.resumeAll()
+      runtime.player.resumeAnimation()
     }
+    this.debug?.stopPreview()
     this.endInteraction()
     runtime.transition = 'leaving'
     runtime.controls.movementEnabled = false
@@ -283,6 +295,10 @@ export class WorldScene extends Phaser.Scene {
     if (!runtime) return
     const { controls, player, manager } = runtime
     if (this.debug && controls.pressed('debug')) this.debug.toggle()
+    if (this.debug?.isVisible() && !this.paused && runtime.transition === 'ready') {
+      if (controls.pressed('previewToggle')) this.debug.togglePreview()
+      if (controls.pressed('previewNext')) this.debug.nextPreview()
+    }
     this.debug?.update(time)
     if (this.paused) return
     player.move(controls)

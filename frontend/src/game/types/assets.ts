@@ -19,7 +19,16 @@ export type AssetCategory =
   | 'ui'
   | 'test'
 
-export type CharacterAction = 'idle' | 'walk' | 'run' | 'interact' | 'sit' | 'fishing'
+export type CharacterAction =
+  | 'idle'
+  | 'walk'
+  | 'run'
+  | 'interact'
+  | 'sit'
+  | 'fishing'
+  | 'watering'
+  | 'feeding'
+  | 'sleeping'
 export type CardinalDirection = 'down' | 'left' | 'right' | 'up'
 
 export const DIRECTION_ROW_ORDER: readonly CardinalDirection[] = ['down', 'left', 'right', 'up'] as const

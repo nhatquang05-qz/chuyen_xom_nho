@@ -4,6 +4,7 @@ import { onSceneExit } from '../core/sceneLifetime'
 const bindings = {
   up: 'UP', down: 'DOWN', left: 'LEFT', right: 'RIGHT', w: 'W', a: 'A', s: 'S', d: 'D',
   run: 'SHIFT', interact: 'E', space: 'SPACE', escape: 'ESC', debug: 'F2',
+  previewToggle: 'F3', previewNext: 'F4',
   one: 'ONE', two: 'TWO', three: 'THREE', four: 'FOUR', five: 'FIVE',
   six: 'SIX', seven: 'SEVEN', eight: 'EIGHT', nine: 'NINE', zero: 'ZERO',
 }

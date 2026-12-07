@@ -3,6 +3,7 @@ import type {
   AssetGroup,
   AssetValidationIssue,
 } from '../types/assets'
+import { buildDirectionalAnimations } from './AnimationRegistry'
 
 const VALID_KEY_PATTERN = /^[a-z0-9][a-z0-9_-]*$/
 const VALID_PATH_PATTERN = /^[a-z0-9_./-]+$/
@@ -179,6 +180,63 @@ export class AssetRegistry {
 
 export const defaultAssets: readonly AssetDefinition[] = [
   // Shared assets
+  {
+    key: 'player_idle',
+    path: 'characters/player/player_idle.png',
+    type: 'spritesheet',
+    group: 'shared',
+    category: 'characters',
+    frameWidth: 32,
+    frameHeight: 48,
+    frameCount: 8,
+    expectedWidth: 64,
+    expectedHeight: 192,
+    origin: { x: 16 / 32, y: 46 / 48 },
+    animations: buildDirectionalAnimations('player', {
+      action: 'idle',
+      framesPerRow: 2,
+      frameRate: 2,
+      repeat: -1,
+    }),
+  },
+  {
+    key: 'player_walk',
+    path: 'characters/player/player_walk.png',
+    type: 'spritesheet',
+    group: 'shared',
+    category: 'characters',
+    frameWidth: 32,
+    frameHeight: 48,
+    frameCount: 24,
+    expectedWidth: 192,
+    expectedHeight: 192,
+    origin: { x: 16 / 32, y: 46 / 48 },
+    animations: buildDirectionalAnimations('player', {
+      action: 'walk',
+      framesPerRow: 6,
+      frameRate: 8,
+      repeat: -1,
+    }),
+  },
+  {
+    key: 'player_run',
+    path: 'characters/player/player_run.png',
+    type: 'spritesheet',
+    group: 'shared',
+    category: 'characters',
+    frameWidth: 32,
+    frameHeight: 48,
+    frameCount: 24,
+    expectedWidth: 192,
+    expectedHeight: 192,
+    origin: { x: 16 / 32, y: 46 / 48 },
+    animations: buildDirectionalAnimations('player', {
+      action: 'run',
+      framesPerRow: 6,
+      frameRate: 12,
+      repeat: -1,
+    }),
+  },
   {
     key: 'player-pattern',
     path: 'characters/test_player.json',
